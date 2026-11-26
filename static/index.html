@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>СтрахСтат РК — аналитика страхового сектора</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232AA65C'/%3E%3Cpath d='M8 22V14M14 22V9M20 22v-6M26 22V11' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="logo" href="#" aria-label="СтрахСтат РК — на главную">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="36" height="36"><rect width="32" height="32" rx="10" fill="#2AA65C"/><path d="M8 22V14M14 22V9M20 22v-6M26 22V11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      </span>
+      <span class="logo-text"><b>СтрахСтат</b> РК<small>страховой рынок Казахстана</small></span>
+    </a>
+    <dl class="meta-info" id="metaInfo">
+      <div><dt>Обновлено</dt><dd id="mUpdated">—</dd></div>
+      <div><dt>Отчётная дата</dt><dd id="mLastDate">—</dd></div>
+      <div><dt>След. публикация НБРК</dt><dd id="mNextPub">—</dd></div>
+    </dl>
+    <div class="refresh">
+      <label class="sr-only" for="depth">Глубина загрузки</label>
+      <select id="depth" class="field field-sm" title="Глубина загрузки">
+        <option value="3">3 года</option>
+        <option value="5">5 лет</option>
+        <option value="all">с 2015 года</option>
+      </select>
+      <button id="btnRefresh" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        <span>Обновить данные</span>
+      </button>
+    </div>
+  </div>
+  <div class="progress" id="progress" hidden>
+    <div class="wrap">
+      <div class="progress-row">
+        <span id="progressText" class="progress-text">Загрузка…</span>
+        <span id="progressCount" class="progress-count"></span>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Прогресс загрузки" aria-valuemin="0" aria-valuemax="100" id="progressBar"><span id="progressFill"></span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banner" class="banner" hidden></div>
+
+  <nav class="tabs" role="tablist" id="tabs" aria-label="Разделы"></nav>
+
+  <section id="dashboard">
+    <div class="filters-bar">
+      <button class="btn btn-ghost only-mobile" id="btnFilters" aria-controls="filters" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+        Фильтры
+      </button>
+    </div>
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <form class="card filters" id="filters" onsubmit="return false" aria-label="Фильтры">
+      <div class="filters-head only-mobile">
+        <h2>Фильтры</h2>
+        <button type="button" class="btn btn-icon" id="btnCloseFilters" aria-label="Закрыть фильтры">✕</button>
+      </div>
+      <div class="filters-grid" id="filtersGrid"></div>
+    </form>
+
+    <div class="chips-row">
+      <div class="chips" id="chips"></div>
+      <div class="units">
+        <label for="units">Единицы</label>
+        <select id="units" class="field field-sm">
+          <option value="th">тыс. ₸</option>
+          <option value="mn">млн ₸</option>
+          <option value="bn" selected>млрд ₸</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="emptyState" class="card empty" hidden></div>
+
+    <div id="content">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="charts" id="charts">
+        <article class="card chart-card" id="cardRating">
+          <header class="chart-head">
+            <h3 id="tRating">Рейтинг компаний</h3>
+            <div class="chart-tools"><div class="seg seg-sm" id="ratingSwitch"></div><button class="btn btn-icon btn-png" data-chart="rating" title="Скачать PNG" aria-label="Скачать график PNG">PNG</button></div>
+          </header>
+          <div class="chart-box tall"><canvas id="chRating"></canvas></div>
+          <div class="chart-empty" hidden></div>
+        </article>
+        <article class="card chart-card" id="cardDyn">
+          <header class="chart-head">
+            <h3 id="tDyn">Динамика</h3>
+            <div class="chart-tools"><button class="btn btn-icon btn-png" data-chart="dyn" title="Скачать PNG" aria-label="Скачать график PNG">PNG</button></div>
+          </header>
+          <div class="chart-box tall"><canvas id="chDyn"></canvas></div>
+          <div class="chart-empty" hidden></div>
+        </article>
+        <article class="card chart-card" id="cardStruct">
+          <header class="chart-head">
+            <h3 id="tStruct">Структура</h3>
+            <div class="chart-tools"><button class="btn btn-icon btn-png" data-chart="struct" title="Скачать PNG" aria-label="Скачать график PNG">PNG</button></div>
+          </header>
+          <div class="chart-box"><canvas id="chStruct"></canvas></div>
+          <div class="chart-empty" hidden></div>
+        </article>
+        <article class="card chart-card" id="cardLoss">
+          <header class="chart-head">
+            <h3 id="tLoss">Уровень выплат по компаниям</h3>
+            <div class="chart-tools"><button class="btn btn-icon btn-png" data-chart="loss" title="Скачать PNG" aria-label="Скачать график PNG">PNG</button></div>
+          </header>
+          <div class="chart-box"><canvas id="chLoss"></canvas></div>
+          <div class="chart-empty" hidden></div>
+        </article>
+        <article class="card chart-card wide" id="cardMatrix" hidden>
+          <header class="chart-head"><h3>Выполнение пруденциальных нормативов</h3></header>
+          <div class="matrix-wrap" id="matrix"></div>
+        </article>
+      </div>
+
+      <section class="card table-card">
+        <header class="table-head">
+          <h3 id="tTable">Таблица</h3>
+          <div class="table-tools">
+            <div class="seg" id="tableMode" role="group" aria-label="Режим таблицы">
+              <button type="button" data-mode="pivot">Сводная</button>
+              <button type="button" data-mode="dynamics">Динамика</button>
+              <button type="button" data-mode="detail">Детально</button>
+            </div>
+            <button class="btn btn-ghost" id="btnCsv">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
+              Скачать CSV
+            </button>
+          </div>
+        </header>
+        <p class="table-note" id="tableNote"></p>
+        <div class="table-wrap" id="tableWrap"></div>
+        <div class="pager" id="pager" hidden></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="sources" hidden>
+    <div class="card">
+      <div class="table-head"><h3>Загруженные файлы НБРК</h3><span class="muted" id="filesSummary"></span></div>
+      <div class="table-wrap" id="filesWrap"></div>
+    </div>
+    <div class="card">
+      <div class="table-head"><h3>Справочник компаний</h3><span class="muted" id="aliasesSummary"></span></div>
+      <p class="muted">Разные написания одной компании в файлах НБРК склеены, чтобы не рвалась динамика. Переименования задаются в файле <code>company_aliases.json</code>; исходное написание сохраняется и видно в детальной таблице и CSV.</p>
+      <div class="table-wrap" id="aliasesWrap"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Сверка с итогами источника</h3>
+        <p class="muted">Сумма по компаниям сравнивается со строкой «Итого по СО», сумма классов компании — с её столбцом «Всего».</p>
+        <div id="checks"></div>
+      </div>
+      <div class="card">
+        <h3>Загрузить файл вручную</h3>
+        <p class="muted">Если сервер не может достучаться до nationalbank.kz, скачайте .xlsx с сайта НБРК и загрузите здесь.</p>
+        <form id="uploadForm" class="upload">
+          <label for="upDataset">Раздел</label>
+          <select id="upDataset" name="dataset" class="field"></select>
+          <label for="upFile">Файл .xlsx</label>
+          <input id="upFile" name="file" type="file" accept=".xlsx,.xls" class="field" required>
+          <button class="btn btn-primary" type="submit">Загрузить</button>
+          <p id="uploadResult" class="muted" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    Источник данных: <a id="srcLink" href="https://nationalbank.kz/ru/news/finansovye-pokazateli-str-sektor" target="_blank" rel="noopener">Национальный Банк Республики Казахстан — финансовые показатели страхового сектора</a>.
+    Суммы в исходных файлах — в тыс. тенге; премии и выплаты — нарастающим итогом с начала года.
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
